@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gift Idea Engine</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎁 Gift Idea Engine</h1>
+            <p class="subtitle">Answer a few thoughtful questions to get personalized gift recommendations</p>
+        </header>
+
+        <!-- Question Flow Form -->
+        <div id="question-form" class="form-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-text" id="progress-text">Question 1 of 6</div>
+
+            <form id="gift-form">
+                <!-- Question 1: Recipient -->
+                <div class="question-step active" data-step="1">
+                    <h2>Who is this gift for?</h2>
+                    <div class="options-grid">
+                        <label class="option-card">
+                            <input type="radio" name="recipient" value="Partner" required>
+                            <span>Partner</span>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="recipient" value="Parent" required>
+                            <span>Parent</span>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="recipient" value="Friend" required>
+                            <span>Friend</span>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="recipient" value="Sibling" required>
+                            <span>Sibling</span>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="recipient" value="Coworker" required>
+                            <span>Coworker</span>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="recipient" value="Other" required>
+                            <span>Other</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 2: Occasion -->
+                <div class="question-step" data-step="2">
+                    <h2>What's the occasion?</h2>
+                    <div class="options-grid">
+                        <label class="option-card">
+                            <input type="radio" name="occasion" value="Birthday" required>
+                            <span>Birthday</span>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="occasion" value="Anniversary" required>
+                            <span>Anniversary</span>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="occasion" value="Holiday" required>
+                            <span>Holiday</span>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="occasion" value="Just Because" required>
+                            <span>Just Because</span>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="occasion" value="Thank You" required>
+                            <span>Thank You</span>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="occasion" value="Other" required>
+                            <span>Other</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 3: Budget -->
+                <div class="question-step" data-step="3">
+                    <h2>What's your budget?</h2>
+                    <div class="options-grid">
+                        <label class="option-card">
+                            <input type="radio" name="budget" value="Under $25" required>
+                            <span>Under $25</span>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="budget" value="$25-50" required>
+                            <span>$25-50</span>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="budget" value="$50-100" required>
+                            <span>$50-100</span>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="budget" value="$100-200" required>
+                            <span>$100-200</span>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="budget" value="$200+" required>
+                            <span>$200+</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 4: Hobbies -->
+                <div class="question-step" data-step="4">
+                    <h2>What do they spend their free time doing?</h2>
+                    <textarea 
+                        name="hobbies" 
+                        placeholder="e.g., Reading, hiking, cooking, playing guitar..."
+                        rows="4"
+                        required
+                    ></textarea>
+                </div>
+
+                <!-- Question 5: Pain Points -->
+                <div class="question-step" data-step="5">
+                    <h2>What's something they complain about but never fix for themselves?</h2>
+                    <textarea 
+                        name="pain_points" 
+                        placeholder="e.g., Always loses keys, back hurts from sitting, can't find good coffee..."
+                        rows="4"
+                        required
+                    ></textarea>
+                </div>
+
+                <!-- Question 6: Vibe -->
+                <div class="question-step" data-step="6">
+                    <h2>What vibe should the gift have?</h2>
+                    <div class="options-grid">
+                        <label class="option-card">
+                            <input type="radio" name="vibe" value="Practical" required>
+                            <span>Practical</span>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="vibe" value="Sentimental" required>
+                            <span>Sentimental</span>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="vibe" value="Fun" required>
+                            <span>Fun</span>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="vibe" value="Luxurious" required>
+                            <span>Luxurious</span>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="vibe" value="Handmade" required>
+                            <span>Handmade</span>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="vibe" value="Experiential" required>
+                            <span>Experiential</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="form-navigation">
+                    <button type="button" id="prev-btn" class="btn btn-secondary" style="display: none;">Previous</button>
+                    <button type="button" id="next-btn" class="btn btn-primary">Next</button>
+                    <button type="submit" id="submit-btn" class="btn btn-primary" style="display: none;">Get Recommendations</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading" class="loading-container" style="display: none;">
+            <div class="spinner"></div>
+            <p>Finding the perfect gifts for you...</p>
+        </div>
+
+        <!-- Results Display -->
+        <div id="results" class="results-container" style="display: none;">
+            <h2>Your Gift Recommendations</h2>
+            <div id="recommendations-list" class="recommendations-grid"></div>
+            <button id="start-over-btn" class="btn btn-secondary">Start Over</button>
+        </div>
+
+        <!-- Error Display -->
+        <div id="error" class="error-container" style="display: none;">
+            <h2>Oops! Something went wrong</h2>
+            <p id="error-message"></p>
+            <button id="retry-btn" class="btn btn-primary">Try Again</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
