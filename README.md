@@ -1,10 +1,8 @@
 ---
-# Hugging Face Spaces (optional): uncomment and set app_file if using this repo as a Space
-# title: Gift Idea Engine
-# sdk: streamlit
-# sdk_version: "1.28.0"
-# app_file: app.py
-# For Docker SDK use: sdk: docker, app_port: 8501 — see DEPLOYMENT_HF_SPACES.md
+title: Gift Idea Engine
+sdk: streamlit
+sdk_version: "1.28.0"
+app_file: app.py
 ---
 
 # Gift Idea Engine
