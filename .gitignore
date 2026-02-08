@@ -40,7 +40,8 @@ chroma_db/
 
 # Data files (large datasets)
 data/raw/
-data/processed/
+data/processed/*
+!data/processed/products_shrunk.json
 *.csv
 *.json
 !package.json

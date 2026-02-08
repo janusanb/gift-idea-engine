@@ -6,8 +6,22 @@ import chromadb
 from chromadb.utils import embedding_functions
 from sentence_transformers import SentenceTransformer
 
-CHROMA_DB_PATH = Path(__file__).parent.parent / "chroma_db"
-PROCESSED_DATA_PATH = Path(__file__).parent.parent / "data" / "processed" / "products.json"
+_REPO_ROOT = Path(__file__).parent.parent
+
+
+def _resolve_path(env_key: str, default: Path) -> Path:
+    value = os.environ.get(env_key)
+    if not value:
+        return default
+    p = Path(value)
+    if not p.is_absolute():
+        p = _REPO_ROOT / p
+    return p
+
+
+CHROMA_DB_PATH = _resolve_path("CHROMA_DB_PATH", _REPO_ROOT / "chroma_db")
+PROCESSED_DATA_PATH = _resolve_path("PROCESSED_DATA_PATH", _REPO_ROOT / "data" / "processed" / "products.json")
+
 
 def get_chroma_client():
     return chromadb.PersistentClient(path=str(CHROMA_DB_PATH))
@@ -80,7 +94,7 @@ def load_products() -> List[Dict[str, Any]]:
     with open(PROCESSED_DATA_PATH, 'r', encoding='utf-8') as f:
         return json.load(f)
 
-def build_vector_store():
+def build_vector_store(force_rebuild: bool = False):
     products = load_products()
     
     client = get_chroma_client()
@@ -93,15 +107,22 @@ def build_vector_store():
     
     existing_count = collection.count()
     if existing_count > 0:
-        response = input(f"Collection has {existing_count} products. Rebuild? (y/n): ")
-        if response.lower() == 'y':
+        if force_rebuild:
             client.delete_collection("products")
             collection = client.get_or_create_collection(
                 name="products",
                 embedding_function=embedding_function
             )
         else:
-            return collection
+            response = input(f"Collection has {existing_count} products. Rebuild? (y/n): ")
+            if response.lower() == 'y':
+                client.delete_collection("products")
+                collection = client.get_or_create_collection(
+                    name="products",
+                    embedding_function=embedding_function
+                )
+            else:
+                return collection
     
     ids = []
     documents = []

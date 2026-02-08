@@ -14,9 +14,9 @@ This guide covers deploying the **backend and ML pipeline** (recommendation engi
    [Create one](https://makersuite.google.com/app/apikey). Required for intent extraction and recommendation generation.
 
 2. **Pre-built Chroma DB and processed data**  
-   The Space needs:
-   - `chroma_db/` — vector store (built by `backend/embeddings.py`)
-   - `data/processed/products.json` — cleaned products (from `backend/data_processor.py`)
+   The Space needs either the full store or the **shrunk** one (recommended):
+   - **Recommended:** `shrunk_chroma_db/` + `data/processed/products_shrunk.json` — build with `python scripts/shrink_products.py --strategy best --max-products 120000` (tune so `du -sh shrunk_chroma_db` is ~1GB).
+   - **Alternative:** `chroma_db/` + `data/processed/products.json` (full DB; use Git LFS if large).
 
    Build these locally (see main [README](README.md)), then either:
    - Commit them to the Space repo (use [Git LFS](https://git-lfs.com/) if they are large), or
@@ -42,7 +42,7 @@ This guide covers deploying the **backend and ML pipeline** (recommendation engi
    - Space → **Settings** → **Repository secrets**
    - New secret: name `GEMINI_API_KEY`, value = your Gemini API key.
 
-6. Add `chroma_db/` and `data/processed/` as above, then let the Space build and run.
+6. Add `shrunk_chroma_db/` and `data/processed/products_shrunk.json` (or the full pair) as above, then let the Space build and run.
 
 ## Option B: Docker SDK (recommended if Streamlit SDK is deprecated)
 
@@ -61,7 +61,7 @@ This guide covers deploying the **backend and ML pipeline** (recommendation engi
    ```
 
 5. Add the secret `GEMINI_API_KEY` as in Option A.
-6. Add `chroma_db/` and `data/processed/` to the repo or via the Files tab.
+6. Add `shrunk_chroma_db/` and `data/processed/products_shrunk.json` (or the full pair) to the repo or via the Files tab.
 7. Build and run. The container runs: `streamlit run app.py --server.port=8501 --server.address=0.0.0.0`.
 
 ## Secrets (required)
@@ -77,8 +77,8 @@ Set under **Settings → Repository secrets**. The app reads `GEMINI_API_KEY` or
 - `app.py` — Streamlit entrypoint
 - `backend/` — `main.py`, `recommend.py`, `embeddings.py`, `prompts.py`, etc.
 - `requirements.txt` — includes `streamlit`, `chromadb`, `sentence-transformers`, `google-genai`, etc.
-- `chroma_db/` — pre-built vector store (you add this)
-- `data/processed/products.json` — processed products (you add this)
+- **Chroma DB** — either `shrunk_chroma_db/` (recommended; from `scripts/shrink_products.py`) or `chroma_db/`
+- **Processed products** — either `data/processed/products_shrunk.json` (with shrunk DB) or `data/processed/products.json`
 
 ## Optional: Python version
 
@@ -94,10 +94,10 @@ python_version: "3.11"
   Add `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) in **Settings → Repository secrets**.
 
 - **“Chroma DB not found”**  
-  Ensure `chroma_db/` exists in the Space repo (or was uploaded in the Files tab). Build it locally with `backend/embeddings.py` and push/upload it.
+  Ensure `shrunk_chroma_db/` or `chroma_db/` exists. For shrunk: run `python scripts/shrink_products.py` locally, then add `shrunk_chroma_db/` to the Space.
 
 - **“Processed product data not found”**  
-  Add `data/processed/products.json` (from `backend/data_processor.py`) to the Space.
+  Add `data/processed/products_shrunk.json` (when using shrunk DB) or `data/processed/products.json` to the Space.
 
 - **Build timeout or OOM**  
   Installing `sentence-transformers` and `torch` can be heavy. If the Space has a hardware option, consider “CPU upgrade” or a GPU; otherwise reduce dataset size or use a smaller embedding model in `backend/embeddings.py`.

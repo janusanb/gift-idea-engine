@@ -202,6 +202,16 @@ The system uses **Google Gemini 2.5 Flash** for intent extraction and recommenda
 - Can be changed to other models like `gemini-1.5-pro` or `gemini-2.5-pro` for better quality
 - Edit `backend/recommend.py` to change the model: `genai.GenerativeModel('model-name')`
 
+## Shrunk DB for deployment
+
+For Hugging Face Spaces (or any deployment where the full Chroma DB is too large), build a smaller subset:
+
+```bash
+python scripts/shrink_products.py --strategy best --max-products 120000
+```
+
+This writes `data/processed/products_shrunk.json` and builds `shrunk_chroma_db/`. The app automatically uses `shrunk_chroma_db/` when it exists. Tune `--max-products` so the directory is ~1GB: run `du -sh shrunk_chroma_db` and adjust if needed. Strategies: `best` (by rating and reviews), `random` (use `--seed` for reproducibility), `category_balanced`.
+
 ## Deploying to Hugging Face Spaces
 
 The backend and ML pipeline (RAG + recommendations) can run as a **Streamlit app** on [Hugging Face Spaces](https://huggingface.co/spaces). The app uses the same logic as the FastAPI server.
@@ -210,7 +220,7 @@ The backend and ML pipeline (RAG + recommendations) can run as a **Streamlit app
 - **Full steps:** See [DEPLOYMENT_HF_SPACES.md](DEPLOYMENT_HF_SPACES.md) for:
   - Creating a Space (Streamlit or Docker SDK)
   - Setting `GEMINI_API_KEY` as a secret
-  - Adding pre-built `chroma_db/` and `data/processed/products.json` to the Space
+  - Adding `shrunk_chroma_db/` and `data/processed/products_shrunk.json` (recommended) or the full `chroma_db/` and `products.json` to the Space
 
 ## License
 

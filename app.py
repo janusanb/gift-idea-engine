@@ -24,10 +24,23 @@ except Exception:
     pass
 
 # ---------------------------------------------------------------------------
+# Prefer shrunk DB when present (for Space deployment); set env before importing backend
+# ---------------------------------------------------------------------------
+SHRUNK_CHROMA = REPO_ROOT / "shrunk_chroma_db"
+SHRUNK_PRODUCTS = REPO_ROOT / "data" / "processed" / "products_shrunk.json"
+if SHRUNK_CHROMA.exists():
+    CHROMA_DB_PATH = SHRUNK_CHROMA
+    PROCESSED_DATA_PATH = SHRUNK_PRODUCTS
+else:
+    CHROMA_DB_PATH = REPO_ROOT / "chroma_db"
+    PROCESSED_DATA_PATH = REPO_ROOT / "data" / "processed" / "products.json"
+
+os.environ["CHROMA_DB_PATH"] = str(CHROMA_DB_PATH)
+os.environ["PROCESSED_DATA_PATH"] = str(PROCESSED_DATA_PATH)
+
+# ---------------------------------------------------------------------------
 # Pre-flight: check for Chroma DB and API key before importing recommend
 # ---------------------------------------------------------------------------
-CHROMA_DB_PATH = REPO_ROOT / "chroma_db"
-PROCESSED_DATA_PATH = REPO_ROOT / "data" / "processed" / "products.json"
 API_KEY = os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")
 
 
@@ -42,13 +55,13 @@ def check_setup():
     if not CHROMA_DB_PATH.exists():
         return False, (
             "**Chroma DB not found.** For this Space to work, the vector store must be present. "
-            "Build it locally: run `backend/data_processor.py` and `backend/embeddings.py`, "
-            "then add the `chroma_db/` and `data/processed/` folders to this repository (e.g. via Git LFS if large)."
+            "Use `chroma_db/` or `shrunk_chroma_db/` (from `scripts/shrink_products.py`). "
+            "Add the chosen folder to this repository."
         )
     if not PROCESSED_DATA_PATH.exists():
         return False, (
-            "**Processed product data not found.** Add `data/processed/products.json` to this repo "
-            "(from running `backend/data_processor.py` locally)."
+            "**Processed product data not found.** Add `data/processed/products.json` or "
+            "`data/processed/products_shrunk.json` to this repo."
         )
     return True, ""
 
