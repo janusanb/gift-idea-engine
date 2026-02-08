@@ -1,3 +1,12 @@
+---
+# Hugging Face Spaces (optional): uncomment and set app_file if using this repo as a Space
+# title: Gift Idea Engine
+# sdk: streamlit
+# sdk_version: "1.28.0"
+# app_file: app.py
+# For Docker SDK use: sdk: docker, app_port: 8501 — see DEPLOYMENT_HF_SPACES.md
+---
+
 # Gift Idea Engine
 
 A RAG-based gift recommendation system that uses thoughtful questions to generate personalized gift suggestions with AI-powered reasoning.
@@ -194,6 +203,16 @@ The system uses **Google Gemini 2.5 Flash** for intent extraction and recommenda
 - Uses `gemini-2.5-flash` model by default (fast and cost-effective)
 - Can be changed to other models like `gemini-1.5-pro` or `gemini-2.5-pro` for better quality
 - Edit `backend/recommend.py` to change the model: `genai.GenerativeModel('model-name')`
+
+## Deploying to Hugging Face Spaces
+
+The backend and ML pipeline (RAG + recommendations) can run as a **Streamlit app** on [Hugging Face Spaces](https://huggingface.co/spaces). The app uses the same logic as the FastAPI server.
+
+- **Streamlit app:** `app.py` (run with `streamlit run app.py`).
+- **Full steps:** See [DEPLOYMENT_HF_SPACES.md](DEPLOYMENT_HF_SPACES.md) for:
+  - Creating a Space (Streamlit or Docker SDK)
+  - Setting `GEMINI_API_KEY` as a secret
+  - Adding pre-built `chroma_db/` and `data/processed/products.json` to the Space
 
 ## License
 

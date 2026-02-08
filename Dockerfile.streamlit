@@ -1,0 +1,24 @@
+# Gift Idea Engine — Streamlit app for Hugging Face Spaces (Docker SDK)
+# Use this when creating a Space with Docker SDK + Streamlit template.
+# Copy to Dockerfile in your Space repo if the Space uses Docker.
+
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# System deps for building some Python packages
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+# Streamlit default port for HF Spaces
+ENV STREAMLIT_SERVER_PORT=8501
+EXPOSE 8501
+
+# Run Streamlit (HF Spaces expects app at root)
+CMD ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0"]
