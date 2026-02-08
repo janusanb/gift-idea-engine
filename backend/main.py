@@ -1,6 +1,22 @@
 import sys
 import logging
+import os
 from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+# Set Chroma paths before importing recommend (same as app.py for HF Spaces)
+REPO_ROOT = Path(__file__).resolve().parent.parent
+SHRUNK_CHROMA = REPO_ROOT / "shrunk_chroma_db"
+SHRUNK_PRODUCTS = REPO_ROOT / "data" / "processed" / "products_shrunk.json"
+if SHRUNK_CHROMA.exists():
+    os.environ["CHROMA_DB_PATH"] = str(SHRUNK_CHROMA)
+    os.environ["PROCESSED_DATA_PATH"] = str(SHRUNK_PRODUCTS)
+else:
+    os.environ["CHROMA_DB_PATH"] = str(REPO_ROOT / "chroma_db")
+    os.environ["PROCESSED_DATA_PATH"] = str(REPO_ROOT / "data" / "processed" / "products.json")
 
 backend_dir = Path(__file__).parent
 if str(backend_dir) not in sys.path:
@@ -8,17 +24,14 @@ if str(backend_dir) not in sys.path:
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from typing import Optional, Dict, Any
-import os
-from dotenv import load_dotenv
 
 from recommend import get_recommendations
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
-
-load_dotenv()
 
 app = FastAPI(
     title="Gift Idea Engine API",
@@ -55,14 +68,6 @@ class RecommendationResponse(BaseModel):
     intent: Optional[Dict[str, Any]] = None
     error: Optional[str] = None
 
-@app.get("/")
-async def root():
-    return {
-        "message": "Gift Idea Engine API",
-        "status": "running",
-        "version": "1.0.0"
-    }
-
 @app.get("/health")
 async def health():
     return {"status": "healthy"}
@@ -88,6 +93,9 @@ async def recommend(request: RecommendationRequest):
             status_code=500,
             detail="An error occurred while generating recommendations. Please try again later."
         )
+
+# Serve frontend static files; mount after API routes so /recommend and /health take precedence
+app.mount("/", StaticFiles(directory=str(REPO_ROOT / "frontend"), html=True), name="frontend")
 
 if __name__ == "__main__":
     import uvicorn

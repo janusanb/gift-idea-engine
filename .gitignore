@@ -40,12 +40,15 @@ chroma_db/
 
 # Data files (large datasets)
 data/raw/
-data/processed/*
+data/*
+!data/processed/
 !data/processed/products_shrunk.json
 *.csv
 *.json
 !package.json
 !package-lock.json
+!data/processed/products_shrunk.json
+!tmp/processed/products_shrunk.json
 
 # IDE
 .vscode/
@@ -53,7 +56,6 @@ data/processed/*
 *.swp
 *.swo
 *~
-.DS_Store
 
 # Jupyter Notebook
 .ipynb_checkpoints
@@ -90,5 +92,3 @@ models/
 # Temporary files
 *.tmp
 *.temp
-
-data/*
