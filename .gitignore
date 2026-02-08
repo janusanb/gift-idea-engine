@@ -42,6 +42,7 @@ chroma_db/
 data/raw/
 data/*
 !data/processed/
+!data/processed/.gitkeep
 !data/processed/products_shrunk.json
 *.csv
 *.json
