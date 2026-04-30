@@ -2,6 +2,7 @@ import os
 import json
 from pathlib import Path
 from typing import List, Dict, Any
+from functools import lru_cache
 import chromadb
 from chromadb.utils import embedding_functions
 from sentence_transformers import SentenceTransformer
@@ -9,6 +10,7 @@ from sentence_transformers import SentenceTransformer
 CHROMA_DB_PATH = Path(__file__).parent.parent / "chroma_db"
 PROCESSED_DATA_PATH = Path(__file__).parent.parent / "data" / "processed" / "products.json"
 
+@lru_cache(maxsize=1)
 def get_chroma_client():
     return chromadb.PersistentClient(path=str(CHROMA_DB_PATH))
 
@@ -43,6 +45,7 @@ class HuggingFaceEmbeddingFunction(embedding_functions.EmbeddingFunction):
         )
         return embeddings.tolist()
 
+@lru_cache(maxsize=1)
 def get_embedding_function():
     return HuggingFaceEmbeddingFunction(model_name="all-MiniLM-L6-v2")
 
@@ -136,6 +139,7 @@ def build_vector_store():
     
     return collection
 
+@lru_cache(maxsize=1)
 def get_collection():
     client = get_chroma_client()
     embedding_function = get_embedding_function()

@@ -30,7 +30,14 @@ allowed_origins_env = os.getenv("CORS_ALLOWED_ORIGINS", "")
 if allowed_origins_env:
     allowed_origins = [origin.strip() for origin in allowed_origins_env.split(",") if origin.strip()]
 else:
-    allowed_origins = []
+    # Local dev: frontend opened as file:// sends Origin: null; static servers use localhost ports
+    allowed_origins = [
+        "http://localhost:8080",
+        "http://127.0.0.1:8080",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "null",
+    ]
 
 app.add_middleware(
     CORSMiddleware,
@@ -51,8 +58,10 @@ class RecommendationRequest(BaseModel):
     vibe: str
 
 class RecommendationResponse(BaseModel):
+    # recommendations may include judge_score, judge_rationale, and judge_breakdown fields
     recommendations: list
     intent: Optional[Dict[str, Any]] = None
+    judge_meta: Optional[Dict[str, Any]] = None
     error: Optional[str] = None
 
 @app.get("/")

@@ -1,7 +1,12 @@
 const API_URL = (() => {
     if (typeof window !== 'undefined' && window.location) {
         const hostname = window.location.hostname;
-        if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
+        // file:// pages have no hostname; treat like local dev so fetch hits the API
+        const isLocal =
+            hostname === '' ||
+            hostname === 'localhost' ||
+            hostname === '127.0.0.1';
+        if (!isLocal) {
             return '';
         }
     }
@@ -205,7 +210,17 @@ function createRecommendationCard(recommendation, index) {
     const currency = recommendation.currency || '';
     const reasoning = recommendation.reasoning || 'This gift matches your preferences.';
     const purchaseUrl = recommendation.purchase_url || recommendation.url || '#';
-    const matchScore = recommendation.match_score || 0;
+    const judgeScore = (() => {
+        const v = recommendation.judge_score;
+        if (typeof v === 'number' && !Number.isNaN(v)) return v;
+        if (typeof v === 'string' && v.trim() !== '') {
+            const n = Number(v);
+            if (!Number.isNaN(n)) return n;
+        }
+        return null;
+    })();
+    const matchScore = Number(recommendation.match_score) || 0;
+    const pct = (x) => `${Math.round(Math.max(0, Math.min(1, x)) * 100)}%`;
 
     const cardImage = document.createElement('div');
     cardImage.className = 'card-image';
@@ -218,15 +233,22 @@ function createRecommendationCard(recommendation, index) {
     };
     cardImage.appendChild(img);
     
-    if (matchScore > 0) {
-        const matchBadge = document.createElement('div');
-        matchBadge.className = 'match-badge';
-        matchBadge.textContent = `${Math.round(matchScore * 100)}% match`;
-        cardImage.appendChild(matchBadge);
-    }
-    
     const cardContent = document.createElement('div');
     cardContent.className = 'card-content';
+
+    const scoreWrap = document.createElement('div');
+    scoreWrap.className = 'card-scores';
+    const ollamaBadge = document.createElement('div');
+    ollamaBadge.className = 'score-badge score-badge--ollama';
+    ollamaBadge.textContent =
+        judgeScore !== null ? `Ollama - Judge: ${pct(judgeScore)}` : 'Ollama - Judge: —';
+    const geminiBadge = document.createElement('div');
+    geminiBadge.className = 'score-badge score-badge--gemini';
+    geminiBadge.textContent =
+        matchScore > 0 ? `Gemini-match: ${pct(matchScore)}` : 'Gemini-match: —';
+    scoreWrap.appendChild(ollamaBadge);
+    scoreWrap.appendChild(geminiBadge);
+    cardContent.appendChild(scoreWrap);
     
     const h3 = document.createElement('h3');
     h3.textContent = title;
@@ -241,6 +263,13 @@ function createRecommendationCard(recommendation, index) {
     cardReasoning.className = 'card-reasoning';
     cardReasoning.textContent = reasoning;
     cardContent.appendChild(cardReasoning);
+
+    if (recommendation.judge_rationale) {
+        const judgeRationale = document.createElement('p');
+        judgeRationale.className = 'card-reasoning';
+        judgeRationale.textContent = `Judge note: ${recommendation.judge_rationale}`;
+        cardContent.appendChild(judgeRationale);
+    }
     
     const purchaseLink = document.createElement('a');
     purchaseLink.href = purchaseUrl;
